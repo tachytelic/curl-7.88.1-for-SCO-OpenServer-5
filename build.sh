@@ -14,7 +14,7 @@
 #       0.9.7 is too old for modern TLS. Build OpenSSL 1.0.2 first
 #       (./Configure no-shared no-asm sco5-gcc; make; make install).
 #
-# Output: ./curl_install/ (about 450 KB stripped)
+# Output: ./curl_install/ (about 2.1 MB stripped — static libcurl + OpenSSL)
 
 set -e
 
@@ -31,6 +31,11 @@ export CC
 
 PATH=/usr/gnu/bin:/usr/ccs/bin:/usr/bin:/bin
 export PATH
+
+# SCO's /bin/rm fails autoconf's "rm -f with no args" check. There is no
+# GNU rm on PATH by default. Tell autoconf we accept the stock rm.
+ACCEPT_INFERIOR_RM_PROGRAM=yes
+export ACCEPT_INFERIOR_RM_PROGRAM
 
 gcc_ver=`$CC -dumpversion 2>/dev/null`
 case "$gcc_ver" in
@@ -62,6 +67,10 @@ cd "$SRCDIR"
 
 echo "Configuring..."
 # Notes on the flags:
+#   --disable-shared      — without this, libtool builds libcurl.so.12 and
+#   --enable-static         links the curl binary against it, breaking the
+#                           "one file to scp" story. Static libcurl inside
+#                           the curl binary is what we want to ship.
 #   --with-n64-deprecated — SCO has 32-bit off_t; curl 7.88 supports 32-bit
 #                           curl_off_t with this opt-in (removed in 8.x).
 #   --with-ca-bundle=...  — bake in default location for cacert.pem so users
@@ -75,6 +84,7 @@ CFLAGS="-O2 -std=gnu99" \
 CPPFLAGS="-I/usr/local/include" \
 LDFLAGS="-L/usr/local/lib" \
 ./configure --prefix="$SCRIPT_DIR/curl_install" \
+  --disable-shared --enable-static \
   --with-openssl=/usr/local --with-n64-deprecated \
   --with-ca-bundle=/usr/local/etc/ssl/cert.pem \
   --without-nghttp2 --without-libssh --without-libssh2 \

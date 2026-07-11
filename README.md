@@ -24,7 +24,8 @@ is 32-bit i386 with 32-bit `off_t`, no `off64_t`, no large-file support.
 
 ## Install
 
-The binary is **442 KB** — small enough to commit. Grab `prebuilt/curl`,
+The binary is **2.1 MB** (statically-linked libcurl + OpenSSL, no runtime
+deps beyond libc) — still small enough to commit. Grab `prebuilt/curl`,
 `extras/cacert.pem`, copy them to your SCO box:
 
 ```sh
@@ -204,7 +205,7 @@ toggles for every optional feature, so the right combination of `--with`/
 
 ```
 prebuilt/
-  curl                       442 KB stripped binary  ← start here
+  curl                       2.1 MB stripped binary  ← start here
 
 extras/
   cacert.pem                 Mozilla CA bundle (~221 KB)
