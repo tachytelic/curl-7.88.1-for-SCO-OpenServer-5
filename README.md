@@ -98,6 +98,13 @@ ln -s /usr/local/nano-2.9.8/bin/nano /usr/local/bin/nano
 curl -LO https://github.com/tachytelic/Coreutils-8.32-for-SCO-OpenServer-5/releases/download/v1.0.0/coreutils-8.32-sco.tar.gz
 gtar xzf coreutils-8.32-sco.tar.gz
 mv install /usr/local/coreutils-8.32
+
+# a2ps 4.14 (text/source -> PostScript pretty-printer; print to a network
+# printer's port 9100 with bash's /dev/tcp). MUST live at /usr/local/a2ps-4.14.
+curl -LO https://github.com/tachytelic/a2ps-4.14-for-SCO-OpenServer-5/releases/download/v1.0.0/a2ps-4.14-sco.tar.gz
+gtar xzf a2ps-4.14-sco.tar.gz
+mv install /usr/local/a2ps-4.14
+ln -s /usr/local/a2ps-4.14/bin/a2ps /usr/local/bin/a2ps
 # ...etc per each repo's README
 ```
 
