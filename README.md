@@ -110,6 +110,11 @@ ln -s /usr/local/a2ps-4.14/bin/a2ps /usr/local/bin/a2ps
 # for printing). Single self-contained binary - no support files needed.
 curl -LO https://github.com/tachytelic/Ghostscript-9.06-for-SCO-OpenServer-5/releases/download/v1.0.0/gs
 chmod +x gs && mv gs /usr/local/bin/gs
+
+# jq 1.7.1 (command-line JSON processor with regex; pipe curl's JSON into it).
+# Single self-contained binary.
+curl -LO https://github.com/tachytelic/jq-1.7.1-for-SCO-OpenServer-5/releases/download/v1.0.0/jq
+chmod +x jq && mv jq /usr/local/bin/jq
 # ...etc per each repo's README
 ```
 
