@@ -105,6 +105,11 @@ curl -LO https://github.com/tachytelic/a2ps-4.14-for-SCO-OpenServer-5/releases/d
 gtar xzf a2ps-4.14-sco.tar.gz
 mv install /usr/local/a2ps-4.14
 ln -s /usr/local/a2ps-4.14/bin/a2ps /usr/local/bin/a2ps
+
+# Ghostscript 9.06 (PostScript/PDF interpreter; reads modern PDFs, rasterizes
+# for printing). Single self-contained binary - no support files needed.
+curl -LO https://github.com/tachytelic/Ghostscript-9.06-for-SCO-OpenServer-5/releases/download/v1.0.0/gs
+chmod +x gs && mv gs /usr/local/bin/gs
 # ...etc per each repo's README
 ```
 
