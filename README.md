@@ -24,8 +24,43 @@ is 32-bit i386 with 32-bit `off_t`, no `off64_t`, no large-file support.
 
 ## Install
 
+Two ways, both ending with curl at `/usr/local/bin/curl`. Either way you have
+to get files onto the box first, by scp, ftp, CD or floppy.
+
+### As a native package
+
+`vols/` holds a **VOLs distribution**, the format OpenServer's own
+`custom`(ADM) and Software Manager install, and the same format the operating
+system itself ships on. Copy the three `VOL.000.*` files to the SCO box, into
+any directory, then:
+
+```sh
+/etc/custom -i -z /tmp/curl-vols -p Tachytelic:CURL
+```
+
+Running `/etc/custom` with no arguments opens the Software Manager instead,
+where **Software -> Install New -> From: this host -> Media: Media Images**
+reaches the same distribution.
+
+It installs to `/opt/K/Tachytelic/CURL/7.88.1/` and makes the two files public
+as `/usr/local/bin/curl` and `/usr/local/etc/ssl/cert.pem`, which is the same
+layout the manual method below produces by hand.
+
+Because it is registered software, you also get:
+
+```sh
+/etc/custom -p Tachytelic:CURL -l          # every file it owns
+/etc/custom -p Tachytelic:CURL -v strict   # verify mode, owner, size, checksum
+/etc/custom -p Tachytelic:CURL -r          # remove it, symlinks included
+```
+
+`custom` lives at `/etc/custom` and is not on the default `PATH` in a
+non-login shell, so use the full path in scripts.
+
+### By hand
+
 The binary is **2.1 MB** (statically-linked libcurl + OpenSSL, no runtime
-deps beyond libc) — still small enough to commit. Grab `prebuilt/curl`,
+deps beyond libc), still small enough to commit. Grab `prebuilt/curl`,
 `extras/cacert.pem`, copy them to your SCO box:
 
 ```sh
@@ -37,16 +72,45 @@ mv curl /usr/local/bin/curl
 mkdir -p /usr/local/etc/ssl
 cp cacert.pem /usr/local/etc/ssl/cert.pem
 
-curl --version
-curl -sI https://www.google.com/
+/usr/local/bin/curl --version
+/usr/local/bin/curl -sI https://www.google.com/
 ```
 
 The CA bundle path `/usr/local/etc/ssl/cert.pem` is baked into the
-curl binary as the default — no `--cacert` flag needed.
+curl binary as the default, so no `--cacert` flag is needed.
+
+### Which curl am I running?
+
+OpenServer ships its own curl, 7.15.x from the `SCO:gwxlibs` component, at
+`/usr/bin/curl`. The stock `PATH` is:
+
+```
+/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin
+```
+
+`/usr/local/bin` is last, so after installing this, plain `curl` still runs
+the stock 7.15.x. That is deliberate: nothing here displaces a tool the
+operating system provides. Reach this one by absolute path:
+
+```sh
+/usr/local/bin/curl --version
+```
+
+or put `/usr/local/bin` earlier in your `PATH` if you would rather it won. If
+you see `error setting certificate verify locations` with a CAfile of
+`/usr/share/curl/curl-ca-bundle.crt`, you have reached the stock 7.15.x, not
+this build.
+
+On **OpenServer 5 Definitive 2018** there is a third one. Xinuos install
+curl **7.58.0** during initial system load, self-contained under
+`/opt/xinuos/bin/curl`. It adds nothing to `PATH` and touches no standard
+directory, so it does not collide with either of the above, but it is worth
+knowing about: unlike the 7.15.x it does TLS 1.2, so check whether it already
+covers what you need before installing this build.
 
 ## Bootstrapping the rest of your system
 
-This is the only file you need to scp onto a fresh SCO box. Once curl
+curl is the only thing you need to transfer onto a fresh SCO box. Once it
 is in place you can fetch everything else over HTTPS from GitHub
 releases. The full chain on a freshly-installed SCO 5.0.7 (no Skunkware,
 no extras):
@@ -155,18 +219,21 @@ HTTPS to internet servers.
 
 ## Quick demos
 
+Absolute paths here, because plain `curl` reaches OpenServer's stock 7.15.x.
+See [Which curl am I running?](#which-curl-am-i-running) above.
+
 ```sh
 # HEAD request
-curl -sI https://example.com/
+/usr/local/bin/curl -sI https://example.com/
 
 # Fetch JSON from an HTTPS API
-curl -s https://api.github.com/repos/curl/curl | head
+/usr/local/bin/curl -s https://api.github.com/repos/curl/curl | head
 
 # Save to a file
-curl -o page.html https://www.google.com/
+/usr/local/bin/curl -o page.html https://www.google.com/
 
 # Verbose TLS handshake (debug)
-curl -v https://example.com/ 2>&1 | grep -E "TLS|SSL|cipher"
+/usr/local/bin/curl -v https://example.com/ 2>&1 | grep -E "TLS|SSL|cipher"
 ```
 
 ## Updating the CA bundle
@@ -180,6 +247,13 @@ time. To refresh:
 curl -sLO https://curl.se/ca/cacert.pem
 scp cacert.pem root@your-sco-host:/usr/local/etc/ssl/cert.pem
 ```
+
+If you installed the native package, `/usr/local/etc/ssl/cert.pem` is a
+symlink into `/opt/K`, so that overwrites a file the package owns and
+`custom -p Tachytelic:CURL -v strict` will then report a changed size and
+checksum for it. That is the check doing its job. Either accept the report,
+or keep the replacement bundle somewhere of your own and point at it with
+`--cacert`.
 
 ## Building from source
 
@@ -226,6 +300,12 @@ prebuilt/
 
 extras/
   cacert.pem                 Mozilla CA bundle (~221 KB)
+
+vols/
+  VOL.000.000                distribution database    ) custom-installable
+  VOL.000.001                product/component data   ) native package,
+  VOL.000.002                payload, 1.1 MB          ) see Install above
+  build-vols.sh              regenerates the three VOL files (run on SCO)
 
 build.sh                     Native-build script (run on SCO)
 ```
