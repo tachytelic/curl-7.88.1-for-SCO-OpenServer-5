@@ -188,7 +188,7 @@ releases extract cleanly with stock tools, and `gtar` then handles every
 later untar in one shot.
 
 The full hub of available builds is at
-[tachytelic.net/2017/07/sco-openserver-5-binaries/](https://scoexpert.com/guides/sco-openserver-5-binaries/).
+[scoexpert.com/guides/sco-openserver-5-binaries/](https://scoexpert.com/guides/sco-openserver-5-binaries/).
 
 ## What you get
 
