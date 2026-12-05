@@ -120,64 +120,66 @@ no extras):
 # .tar.gz releases in one step instead of piping gunzip into tar.
 # This first one uses stock SCO tools (gunzip + /usr/bin/tar):
 
-curl -LO https://github.com/tachytelic/Tar-1.34-for-SCO-OpenServer-5/releases/download/v1.0.0/tar-1.34-sco.tar.gz
+/usr/local/bin/curl -LO https://github.com/tachytelic/Tar-1.34-for-SCO-OpenServer-5/releases/download/v1.0.0/tar-1.34-sco.tar.gz
 gunzip -c tar-1.34-sco.tar.gz | /usr/bin/tar xf -
 mv install /usr/local/tar-1.34
 ln -s /usr/local/tar-1.34/bin/tar /usr/local/bin/gtar
 
-# Strongly recommended next: GNU bash 3.2.57. SCO's /bin/sh is /bin/ksh,
-# which is ~20x slower than bash on autoconf-generated configure scripts
-# (literally minutes vs seconds). Anything you ever build from source
-# benefits, and this is the only build you need before you can run any
-# other configure script comfortably:
+# Strongly recommended next: GNU bash 5.2. SCO's /bin/sh is the original
+# Bourne shell, and is ~20x slower than bash on autoconf-generated configure
+# scripts (literally minutes vs seconds). Anything you ever build from source
+# benefits, and this is the only install you need before you can run any
+# other configure script comfortably. The binary needs no compiler and no
+# prerequisites; this tarball carries its own bash-5.2/ directory rather
+# than the install/ the older releases use:
 
-curl -LO https://github.com/tachytelic/Bash-3.2.57-for-SCO-OpenServer-5/releases/download/v1.0.0/bash-3.2.57-sco.tar.gz
-gtar xzf bash-3.2.57-sco.tar.gz
-mv install /usr/local/bash-3.2.57
-ln -s /usr/local/bash-3.2.57/bin/bash /usr/local/bin/bash
+/usr/local/bin/curl -LO https://github.com/tachytelic/Bash-5.2-for-SCO-OpenServer-5/releases/download/v2.0.0/bash-5.2-sco.tar.gz
+gtar xzf bash-5.2-sco.tar.gz
+mv bash-5.2 /usr/local/bash-5.2
+ln -s /usr/local/bash-5.2/bin/bash /usr/local/bin/bash
 
 # After that, pick whichever of the rest you need:
 
 # Python 3.6.15 with HTTPS + sqlite3 (~35 MB)
-curl -LO https://github.com/tachytelic/Python-3.6.15-for-SCO-OpenServer-5/releases/download/v1.0.1/python-3.6.15-sco.tar.gz
+/usr/local/bin/curl -LO https://github.com/tachytelic/Python-3.6.15-for-SCO-OpenServer-5/releases/download/v1.0.1/python-3.6.15-sco.tar.gz
 gtar xzf python-3.6.15-sco.tar.gz
 mv install /usr/local/python-3.6.15
 ln -s /usr/local/python-3.6.15/bin/python3 /usr/local/bin/python3
 
 # Lua 5.4.7 (single binary, no tarball)
-curl -LO https://github.com/tachytelic/Lua-5.4.7-for-SCO-OpenServer-5/releases/download/v1.0.0/lua
+/usr/local/bin/curl -LO https://github.com/tachytelic/Lua-5.4.7-for-SCO-OpenServer-5/releases/download/v1.0.0/lua
 chmod +x lua && mv lua /usr/local/bin/lua
 
-# rsync 3.2.7 (single binary)
-curl -LO https://github.com/tachytelic/rsync-3.2.7-for-SCO-OpenServer-5/releases/download/v1.0.0/rsync
+# rsync 3.5.2 (single binary)
+/usr/local/bin/curl -LO https://github.com/tachytelic/rsync-3.5.2-for-SCO-OpenServer-5/releases/download/v2.0.0/rsync
 chmod +x rsync && mv rsync /usr/local/bin/rsync
 
 # nano 2.9.8 (full-screen editor with syntax highlighting + 256-colour terminfo)
-curl -LO https://github.com/tachytelic/Nano-2.9.8-for-SCO-OpenServer-5/releases/download/v1.0.0/nano-2.9.8-sco.tar.gz
+/usr/local/bin/curl -LO https://github.com/tachytelic/Nano-2.9.8-for-SCO-OpenServer-5/releases/download/v1.0.0/nano-2.9.8-sco.tar.gz
 gtar xzf nano-2.9.8-sco.tar.gz
 mv install /usr/local/nano-2.9.8
 ln -s /usr/local/nano-2.9.8/bin/nano /usr/local/bin/nano
 
 # coreutils 8.32 (gls/gcp/gdu/gsort/etc. with --color, -h, long options)
-curl -LO https://github.com/tachytelic/Coreutils-8.32-for-SCO-OpenServer-5/releases/download/v1.0.0/coreutils-8.32-sco.tar.gz
+/usr/local/bin/curl -LO https://github.com/tachytelic/Coreutils-8.32-for-SCO-OpenServer-5/releases/download/v1.0.0/coreutils-8.32-sco.tar.gz
 gtar xzf coreutils-8.32-sco.tar.gz
 mv install /usr/local/coreutils-8.32
 
 # a2ps 4.14 (text/source -> PostScript pretty-printer; print to a network
 # printer's port 9100 with bash's /dev/tcp). MUST live at /usr/local/a2ps-4.14.
-curl -LO https://github.com/tachytelic/a2ps-4.14-for-SCO-OpenServer-5/releases/download/v1.0.0/a2ps-4.14-sco.tar.gz
+/usr/local/bin/curl -LO https://github.com/tachytelic/a2ps-4.14-for-SCO-OpenServer-5/releases/download/v1.0.0/a2ps-4.14-sco.tar.gz
 gtar xzf a2ps-4.14-sco.tar.gz
 mv install /usr/local/a2ps-4.14
 ln -s /usr/local/a2ps-4.14/bin/a2ps /usr/local/bin/a2ps
 
 # Ghostscript 9.06 (PostScript/PDF interpreter; reads modern PDFs, rasterizes
 # for printing). Single self-contained binary - no support files needed.
-curl -LO https://github.com/tachytelic/Ghostscript-9.06-for-SCO-OpenServer-5/releases/download/v1.0.0/gs
+/usr/local/bin/curl -LO https://github.com/tachytelic/Ghostscript-9.06-for-SCO-OpenServer-5/releases/download/v1.0.0/gs
 chmod +x gs && mv gs /usr/local/bin/gs
 
 # jq 1.7.1 (command-line JSON processor with regex; pipe curl's JSON into it).
 # Single self-contained binary.
-curl -LO https://github.com/tachytelic/jq-1.7.1-for-SCO-OpenServer-5/releases/download/v1.0.0/jq
+/usr/local/bin/curl -LO https://github.com/tachytelic/jq-1.7.1-for-SCO-OpenServer-5/releases/download/v1.0.0/jq
 chmod +x jq && mv jq /usr/local/bin/jq
 # ...etc per each repo's README
 ```
